@@ -1,6 +1,45 @@
-﻿namespace PatientApi.Tests;
+﻿using Moq;
+using PatientApi.Entities;
+using PatientApi.Repositories;
+using PatientApi.Services;
+
+namespace PatientApi.Tests.Services;
 
 public class PatientServiceTests
 {
+    private readonly Mock<IPatientRepository> _repository;
+    private readonly PatientService _sut;
 
+    public PatientServiceTests()
+    {
+        _repository = new Mock<IPatientRepository>();
+        _sut = new PatientService(_repository.Object);
+    }
+
+    [Fact]
+    public async Task GetPatientByIdAsync_WhenPatientExists_ReturnsMatchingDto()
+    {
+        // Arrange
+        var patient = new Patient
+        {
+            PatientId = 1,
+            FirstName = "Jane",
+            LastName = "Doe",
+            DOB = new DateTime(1950, 5, 14),
+            FacilityId = 3
+        };
+        _repository.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(patient);
+
+        // Act
+        var result = await _sut.GetPatientByIdAsync(1);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Equal(1, result!.PatientId);
+        Assert.Equal("Jane", result.FirstName);
+        Assert.Equal("Doe", result.LastName);
+        Assert.Equal(new DateTime(1950, 5, 14), result.DOB);
+        Assert.Equal(3, result.FacilityId);
+
+    }
 }
