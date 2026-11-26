@@ -1,5 +1,7 @@
-﻿using Moq;
+﻿using Microsoft.AspNetCore.Http.HttpResults;
+using Moq;
 using PatientApi.Entities;
+using PatientApi.Exceptions;
 using PatientApi.Repositories;
 using PatientApi.Services;
 
@@ -40,6 +42,15 @@ public class PatientServiceTests
         Assert.Equal("Doe", result.LastName);
         Assert.Equal(new DateTime(1950, 5, 14), result.DOB);
         Assert.Equal(3, result.FacilityId);
+
+    }
+    [Fact]
+    public async Task GetPatientByIdAsync_WhenPatientMissing_ThrowsNotFoundException()
+    {
+        _repository.Setup(r => r.GetByIdAsync(99)).ReturnsAsync((Patient?)null);
+
+        // Act + Assert
+        await Assert.ThrowsAsync<NotFoundException>(() => _sut.GetPatientByIdAsync(99));
 
     }
 }
