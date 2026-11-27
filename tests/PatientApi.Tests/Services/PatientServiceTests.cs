@@ -76,7 +76,6 @@ public class PatientServiceTests
             FacilityId = 2
         };
         var patientList = new List<Patient>() { patient, patient2 };
-
         // Act
         _repository.Setup(r => r.GetAllAsync()).ReturnsAsync(patientList);
 
@@ -106,5 +105,14 @@ public class PatientServiceTests
         _repository.Setup(r => r.GetAllAsync()).ReturnsAsync((IEnumerable<Patient>?)null);
         // Act + Assert
         await Assert.ThrowsAsync<NotFoundException>(() => _sut.GetAllPatientsAsync());
+    }
+
+    [Fact]
+    public async Task DeletePatientAsync_WhenPatientMissing_ThrowsNotFoundAndDoesNotDelete()
+    {
+
+        await Assert.ThrowsAsync<NotFoundException>(() => _sut.DeletePatientAsync(99));
+
+        _repository.Verify(r => r.DeleteAsync(It.IsAny<int>()), Times.Never());
     }
 }
