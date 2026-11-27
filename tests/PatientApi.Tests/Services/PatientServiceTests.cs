@@ -1,4 +1,6 @@
-﻿using Moq;
+﻿using System.Security.Cryptography.X509Certificates;
+using Moq;
+using PatientApi.Dtos;
 using PatientApi.Entities;
 using PatientApi.Exceptions;
 using PatientApi.Repositories;
@@ -54,7 +56,7 @@ public class PatientServiceTests
     }
 
     [Fact]
-    public async Task GetAllPatientsAsync_WhenPatientExists_ReturnsList()
+    public async Task GetAllPatientsAsync_WhenPatientsExists_ReturnsAllPatients()
     {
         //Arrange
         var patient = new Patient
@@ -73,9 +75,7 @@ public class PatientServiceTests
             DOB = new DateTime(2000, 5, 14),
             FacilityId = 2
         };
-        var patientList = new List<Patient>();
-        patientList.Add(patient);
-        patientList.Add(patient2);
+        var patientList = new List<Patient>() { patient, patient2 };
 
         // Act
         _repository.Setup(r => r.GetAllAsync()).ReturnsAsync(patientList);
@@ -83,5 +83,28 @@ public class PatientServiceTests
         var result = await _sut.GetAllPatientsAsync();
         //Assert
         Assert.Equal(new[] { 1, 2 }, result.Select(p => p.PatientId));
+
+    }
+
+    [Fact]
+    public async Task GetAllPatientsAsync_WhenListEmpty_ReturnsEmptyList()
+    {
+        //arrange
+        var patientList = new List<Patient>();
+        _repository.Setup(r => r.GetAllAsync()).ReturnsAsync(patientList);
+        //act
+        var result = await _sut.GetAllPatientsAsync();
+        //assert
+        Assert.Empty(result);
+
+    }
+
+    [Fact]
+    public async Task GetAllPatientsAsync_WhenRepositoryReturnsNull_ThrowsNotFoundException()
+    {
+        //Arrange
+        _repository.Setup(r => r.GetAllAsync()).ReturnsAsync((IEnumerable<Patient>?)null);
+        // Act + Assert
+        await Assert.ThrowsAsync<NotFoundException>(() => _sut.GetAllPatientsAsync());
     }
 }
