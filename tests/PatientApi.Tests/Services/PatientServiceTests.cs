@@ -1,10 +1,12 @@
 ﻿using System.Security.Cryptography.X509Certificates;
+using Microsoft.EntityFrameworkCore.Storage.Json;
 using Moq;
 using PatientApi.Dtos;
 using PatientApi.Entities;
 using PatientApi.Exceptions;
 using PatientApi.Repositories;
 using PatientApi.Services;
+using Superpower.Model;
 
 namespace PatientApi.Tests.Services;
 
@@ -110,9 +112,33 @@ public class PatientServiceTests
     [Fact]
     public async Task DeletePatientAsync_WhenPatientMissing_ThrowsNotFoundAndDoesNotDelete()
     {
-
+        _repository.Setup(r => r.GetByIdAsync(99)).ReturnsAsync((Patient?)null);
+        //arrange
         await Assert.ThrowsAsync<NotFoundException>(() => _sut.DeletePatientAsync(99));
+        //act + assert
 
         _repository.Verify(r => r.DeleteAsync(It.IsAny<int>()), Times.Never());
+    }
+
+    [Fact]
+    public async Task DeletePatientAsync_WhenPatientExists_DeletesPatient()
+    {
+        //Arrange
+        var patient = new Patient
+        {
+            PatientId = 1,
+            FirstName = "Jane",
+            LastName = "Doe",
+            DOB = new DateTime(1950, 5, 14),
+            FacilityId = 3
+        };
+        _repository.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(patient);
+        _repository.Setup(r => r.DeleteAsync(1)).ReturnsAsync(true);
+        //act
+        var result = await _sut.DeletePatientAsync(1);
+        //assert
+        Assert.True(true);
+        _repository.Verify(r => r.DeleteAsync(1), Times.Once());
+
     }
 }
