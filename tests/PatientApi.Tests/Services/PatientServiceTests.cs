@@ -1,12 +1,9 @@
-﻿using System.Security.Cryptography.X509Certificates;
-using Microsoft.EntityFrameworkCore.Storage.Json;
-using Moq;
+﻿using Moq;
 using PatientApi.Dtos;
 using PatientApi.Entities;
 using PatientApi.Exceptions;
 using PatientApi.Repositories;
 using PatientApi.Services;
-using Superpower.Model;
 
 namespace PatientApi.Tests.Services;
 
@@ -137,8 +134,25 @@ public class PatientServiceTests
         //act
         var result = await _sut.DeletePatientAsync(1);
         //assert
-        Assert.True(true);
+        Assert.True(result);
         _repository.Verify(r => r.DeleteAsync(1), Times.Once());
 
+    }
+
+    [Fact]
+    public async Task CreatePatientAsync_WhenPatientCreated_AddsPatient()
+    {
+        var patient = new CreatePatientDto
+        {
+            FirstName = "Jane",
+            LastName = "Doe",
+            DOB = new DateTime(1950, 5, 14),
+            FacilityId = 3
+        };
+        //act
+        var result = await _sut.CreatePatientAsync(patient);
+
+        //assert
+        _repository.Verify(r => r.AddAsync(It.IsAny<Patient>()), Times.Once());
     }
 }
