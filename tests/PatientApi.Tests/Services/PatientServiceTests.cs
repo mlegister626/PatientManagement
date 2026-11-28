@@ -50,11 +50,8 @@ public class PatientServiceTests
     [Fact]
     public async Task GetPatientByIdAsync_WhenPatientMissing_ThrowsNotFoundException()
     {
-        _patientRepository.Setup(r => r.GetByIdAsync(99)).ReturnsAsync((Patient?)null);
-
         // Act + Assert
         await Assert.ThrowsAsync<NotFoundException>(() => _sut.GetPatientByIdAsync(99));
-
     }
 
     [Fact]
@@ -145,59 +142,51 @@ public class PatientServiceTests
     [Fact]
     public async Task CreatePatientAsync_WhenPatientCreated_AddsPatient()
     {
-        var patient = new CreatePatientDto
+        //arrange
+        var patientDto = new CreatePatientDto
         {
             FirstName = "Jane",
             LastName = "Doe",
             DOB = new DateTime(1950, 5, 14),
             FacilityId = 3
         };
-        //act
-        _facilityRepository.Setup(r => r.ExistsAsync(3)).ReturnsAsync(true);
-        _patientRepository.Setup(r => r.AddAsync(It.IsAny<Patient>())).ReturnsAsync(new Patient
+
+        var patient = new Patient
         {
             PatientId = 1,
             FirstName = "Jane",
             LastName = "Doe",
             DOB = new DateTime(1950, 5, 14),
             FacilityId = 3
-        });
-        var result = await _sut.CreatePatientAsync(patient);
+        };
+        _facilityRepository.Setup(r => r.ExistsAsync(3)).ReturnsAsync(true);
+        _patientRepository.Setup(r => r.AddAsync(It.IsAny<Patient>())).ReturnsAsync(patient);
+
+        //act
+        var result = await _sut.CreatePatientAsync(patientDto);
+
+        _patientRepository.Verify(
+        r => r.AddAsync(It.Is<Patient>(p =>
+        p.PatientId == 0 &&
+        p.FirstName == "Jane" &&
+        p.LastName == "Doe" &&
+        p.DOB == new DateTime(1950, 5, 14) &&
+        p.FacilityId == 3)),
+        Times.Once);
 
         //assert
-        _patientRepository.Verify(r => r.AddAsync(It.IsAny<Patient>()), Times.Once());
+        Assert.NotNull(result);
+        Assert.Equal(1, result!.PatientId);
+        Assert.Equal("Jane", result.FirstName);
+        Assert.Equal("Doe", result.LastName);
+        Assert.Equal(new DateTime(1950, 5, 14), result.DOB);
+        Assert.Equal(3, result.FacilityId);
     }
 
     [Fact]
     public async Task CreatePatientAsync_WhenFacilityInvalid_ThrowsNotFoundException()
     {
-        var patientDto = new CreatePatientDto
-        {
-            FirstName = "Jane",
-            LastName = "Doe",
-            DOB = new DateTime(1950, 5, 14),
-            FacilityId = 3
-        };
-
-        var patient = new Patient
-        {
-            PatientId = 1,
-            FirstName = "Jane",
-            LastName = "Doe",
-            DOB = new DateTime(1950, 5, 14),
-            FacilityId = 3
-        };
-        _patientRepository.Setup(r => r.AddAsync(It.IsAny<Patient>())).ReturnsAsync(patient);
         //arrange
-        await Assert.ThrowsAsync<NotFoundException>(() => _sut.CreatePatientAsync(patientDto));
-        //act + assert
-
-        _patientRepository.Verify(r => r.AddAsync(patient), Times.Never());
-    }
-
-    [Fact]
-    public async Task CreatePatientAsync_WhenPatientNull_ThrowsNotFoundException()
-    {
         var patientDto = new CreatePatientDto
         {
             FirstName = "Jane",
@@ -206,19 +195,12 @@ public class PatientServiceTests
             FacilityId = 3
         };
 
-        var patient = new Patient
-        {
-            PatientId = 1,
-            FirstName = "Jane",
-            LastName = "Doe",
-            DOB = new DateTime(1950, 5, 14),
-            FacilityId = 3
-        };
-        _patientRepository.Setup(r => r.GetByIdAsync(99)).ReturnsAsync((Patient?)null);
-
+        _patientRepository.Setup(r => r.AddAsync(It.IsAny<Patient>()));
+        _facilityRepository.Setup(fr => fr.ExistsAsync(It.IsAny<int>())).ReturnsAsync(false);
+        //act + assert
         await Assert.ThrowsAsync<NotFoundException>(() => _sut.CreatePatientAsync(patientDto));
 
-        _patientRepository.Verify(r => r.AddAsync(patient), Times.Never());
-
+        _patientRepository.Verify(r => r.AddAsync(It.IsAny<Patient>()), Times.Never());
     }
+
 }
