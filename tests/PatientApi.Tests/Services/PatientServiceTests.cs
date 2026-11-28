@@ -16,7 +16,8 @@ public class PatientServiceTests
     public PatientServiceTests()
     {
         _patientRepository = new Mock<IPatientRepository>();
-        _sut = new PatientService(_patientRepository.Object, new Mock<IFacilityRepository>().Object);
+        _facilityRepository = new Mock<IFacilityRepository>();
+        _sut = new PatientService(_patientRepository.Object, _facilityRepository.Object);
     }
 
     [Fact]
@@ -150,7 +151,21 @@ public class PatientServiceTests
             DOB = new DateTime(1950, 5, 14),
             FacilityId = 3
         };
+        var facility = new Facility
+        {
+            FacilityId = 3,
+            Name = "test fac"
+        };
         //act
+        _facilityRepository.Setup(r => r.ExistsAsync(3)).ReturnsAsync(true);
+        _patientRepository.Setup(r => r.AddAsync(It.IsAny<Patient>())).ReturnsAsync(new Patient
+        {
+            PatientId = 1,
+            FirstName = "Jane",
+            LastName = "Doe",
+            DOB = new DateTime(1950, 5, 14),
+            FacilityId = 3
+        });
         var result = await _sut.CreatePatientAsync(patient);
 
         //assert
