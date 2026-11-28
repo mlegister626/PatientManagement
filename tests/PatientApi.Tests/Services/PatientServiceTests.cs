@@ -245,4 +245,42 @@ public class PatientServiceTests
         _patientRepository.Verify(r => r.UpdateAsync(It.IsAny<Patient>()), Times.Never());
 
     }
+
+    [Fact]
+    public async Task UpdatePatientAsync_WhenValid_PassesRouteIdandDtoValuesToRepository()
+    {
+        var patient = new Patient
+        {
+            PatientId = 1,
+            FirstName = "Jane",
+            LastName = "Doe",
+            DOB = new DateTime(1950, 5, 14),
+            FacilityId = 3
+        };
+        var updatePatientDto = new UpdatePatientDto
+        {
+            FirstName = "John",
+            LastName = "Doe",
+            DOB = new DateTime(1950, 5, 14),
+            FacilityId = 3
+        };
+        _patientRepository.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(patient);
+        _facilityRepository.Setup(r => r.ExistsAsync(3)).ReturnsAsync(true);
+        _patientRepository.Setup(r => r.UpdateAsync(It.IsAny<Patient>())).ReturnsAsync(true);
+
+        var result = await _sut.UpdatePatientAsync(1, updatePatientDto);
+
+        _patientRepository.Verify(
+                r => r.UpdateAsync(It.Is<Patient>(p =>
+                p.PatientId == 1 &&
+                p.FirstName == "John" &&
+                p.LastName == "Doe" &&
+                p.DOB == new DateTime(1950, 5, 14) &&
+                p.FacilityId == 3)),
+                Times.Once);
+        //assert
+        Assert.True(result);
+    }
+
+
 }
