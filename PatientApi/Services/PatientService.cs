@@ -28,7 +28,7 @@ namespace PatientApi.Services
 
         public async Task<PatientDto> CreatePatientAsync(CreatePatientDto dto)
         {
-            await checkFacilityExists(dto.FacilityId);
+            await checkFacilityExistsAsync(dto.FacilityId);
 
             var entity = new Patient
             {
@@ -51,7 +51,7 @@ namespace PatientApi.Services
                 throw new NotFoundException($"Patient with ID {patientId} not found.");
             }
 
-            await checkFacilityExists(dto.FacilityId);
+            await checkFacilityExistsAsync(dto.FacilityId);
 
             var entity = new Patient
             {
@@ -87,7 +87,7 @@ namespace PatientApi.Services
             };
         }
 
-        private async Task<bool> checkFacilityExists(int facilityId)
+        private async Task<bool> checkFacilityExistsAsync(int facilityId)
         {
             if (await _facilityRepository.ExistsAsync(facilityId) == false)
             {
