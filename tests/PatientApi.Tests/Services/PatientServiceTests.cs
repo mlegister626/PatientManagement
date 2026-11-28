@@ -1,4 +1,5 @@
-﻿using Moq;
+﻿using Microsoft.AspNetCore.Razor.TagHelpers;
+using Moq;
 using PatientApi.Dtos;
 using PatientApi.Entities;
 using PatientApi.Exceptions;
@@ -192,5 +193,32 @@ public class PatientServiceTests
         //act + assert
 
         _patientRepository.Verify(r => r.AddAsync(patient), Times.Never());
+    }
+
+    [Fact]
+    public async Task CreatePatientAsync_WhenPatientNull_ThrowsNotFoundException()
+    {
+        var patientDto = new CreatePatientDto
+        {
+            FirstName = "Jane",
+            LastName = "Doe",
+            DOB = new DateTime(1950, 5, 14),
+            FacilityId = 3
+        };
+
+        var patient = new Patient
+        {
+            PatientId = 1,
+            FirstName = "Jane",
+            LastName = "Doe",
+            DOB = new DateTime(1950, 5, 14),
+            FacilityId = 3
+        };
+        _patientRepository.Setup(r => r.GetByIdAsync(99)).ReturnsAsync((Patient?)null);
+
+        await Assert.ThrowsAsync<NotFoundException>(() => _sut.CreatePatientAsync(patientDto));
+
+        _patientRepository.Verify(r => r.AddAsync(patient), Times.Never());
+
     }
 }
