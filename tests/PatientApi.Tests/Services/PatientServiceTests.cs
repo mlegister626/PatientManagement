@@ -196,7 +196,7 @@ public class PatientServiceTests
         };
 
         _patientRepository.Setup(pr => pr.AddAsync(It.IsAny<Patient>()));
-        _facilityRepository.Setup(fr => fr.ExistsAsync(It.IsAny<int>())).ReturnsAsync(false);
+        _facilityRepository.Setup(fr => fr.ExistsAsync(It.IsAny<int>()));
         //act + assert
         await Assert.ThrowsAsync<NotFoundException>(() => _sut.CreatePatientAsync(patientDto));
 
@@ -222,12 +222,27 @@ public class PatientServiceTests
     [Fact]
     public async Task UpdatePatientAsync_WhenFacilityMissing_ThrowsNotFoundAndDoesNotUpdate()
     {
-        //arrange
-        var patient = new UpdatePatientDto
+
+        var patient = new Patient
         {
-            FirstName = "firstname",
+            PatientId = 1,
+            FirstName = "Jane",
+            LastName = "Doe",
+            DOB = new DateTime(1950, 5, 14),
+            FacilityId = 3
         };
-        //act+assert
+        var updatePatientDto = new UpdatePatientDto
+        {
+            FirstName = "Jane",
+            LastName = "Doe",
+            DOB = new DateTime(1950, 5, 14),
+            FacilityId = 3
+        };
+        _patientRepository.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(patient);
+        await Assert.ThrowsAsync<NotFoundException>(() => _sut.UpdatePatientAsync(1, updatePatientDto));
+
+        _facilityRepository.Verify(r => r.ExistsAsync(It.IsAny<int>()), Times.Once());
+        _patientRepository.Verify(r => r.UpdateAsync(It.IsAny<Patient>()), Times.Never());
 
     }
 }
