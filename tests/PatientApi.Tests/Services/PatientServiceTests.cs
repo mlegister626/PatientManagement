@@ -9,13 +9,14 @@ namespace PatientApi.Tests.Services;
 
 public class PatientServiceTests
 {
-    private readonly Mock<IPatientRepository> _repository;
+    private readonly Mock<IPatientRepository> _patientRepository;
+    private readonly Mock<IFacilityRepository> _facilityRepository;
     private readonly PatientService _sut;
 
     public PatientServiceTests()
     {
-        _repository = new Mock<IPatientRepository>();
-        _sut = new PatientService(_repository.Object);
+        _patientRepository = new Mock<IPatientRepository>();
+        _sut = new PatientService(_patientRepository.Object, new Mock<IFacilityRepository>().Object);
     }
 
     [Fact]
@@ -30,7 +31,7 @@ public class PatientServiceTests
             DOB = new DateTime(1950, 5, 14),
             FacilityId = 3
         };
-        _repository.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(patient);
+        _patientRepository.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(patient);
 
         // Act
         var result = await _sut.GetPatientByIdAsync(1);
@@ -47,7 +48,7 @@ public class PatientServiceTests
     [Fact]
     public async Task GetPatientByIdAsync_WhenPatientMissing_ThrowsNotFoundException()
     {
-        _repository.Setup(r => r.GetByIdAsync(99)).ReturnsAsync((Patient?)null);
+        _patientRepository.Setup(r => r.GetByIdAsync(99)).ReturnsAsync((Patient?)null);
 
         // Act + Assert
         await Assert.ThrowsAsync<NotFoundException>(() => _sut.GetPatientByIdAsync(99));
@@ -76,7 +77,7 @@ public class PatientServiceTests
         };
         var patientList = new List<Patient>() { patient, patient2 };
         // Act
-        _repository.Setup(r => r.GetAllAsync()).ReturnsAsync(patientList);
+        _patientRepository.Setup(r => r.GetAllAsync()).ReturnsAsync(patientList);
 
         var result = await _sut.GetAllPatientsAsync();
         //Assert
@@ -89,7 +90,7 @@ public class PatientServiceTests
     {
         //arrange
         var patientList = new List<Patient>();
-        _repository.Setup(r => r.GetAllAsync()).ReturnsAsync(patientList);
+        _patientRepository.Setup(r => r.GetAllAsync()).ReturnsAsync(patientList);
         //act
         var result = await _sut.GetAllPatientsAsync();
         //assert
@@ -101,7 +102,7 @@ public class PatientServiceTests
     public async Task GetAllPatientsAsync_WhenRepositoryReturnsNull_ThrowsNotFoundException()
     {
         //Arrange
-        _repository.Setup(r => r.GetAllAsync()).ReturnsAsync((IEnumerable<Patient>?)null);
+        _patientRepository.Setup(r => r.GetAllAsync()).ReturnsAsync((IEnumerable<Patient>?)null);
         // Act + Assert
         await Assert.ThrowsAsync<NotFoundException>(() => _sut.GetAllPatientsAsync());
     }
@@ -109,12 +110,12 @@ public class PatientServiceTests
     [Fact]
     public async Task DeletePatientAsync_WhenPatientMissing_ThrowsNotFoundAndDoesNotDelete()
     {
-        _repository.Setup(r => r.GetByIdAsync(99)).ReturnsAsync((Patient?)null);
+        _patientRepository.Setup(r => r.GetByIdAsync(99)).ReturnsAsync((Patient?)null);
         //arrange
         await Assert.ThrowsAsync<NotFoundException>(() => _sut.DeletePatientAsync(99));
         //act + assert
 
-        _repository.Verify(r => r.DeleteAsync(It.IsAny<int>()), Times.Never());
+        _patientRepository.Verify(r => r.DeleteAsync(It.IsAny<int>()), Times.Never());
     }
 
     [Fact]
@@ -129,13 +130,13 @@ public class PatientServiceTests
             DOB = new DateTime(1950, 5, 14),
             FacilityId = 3
         };
-        _repository.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(patient);
-        _repository.Setup(r => r.DeleteAsync(1)).ReturnsAsync(true);
+        _patientRepository.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(patient);
+        _patientRepository.Setup(r => r.DeleteAsync(1)).ReturnsAsync(true);
         //act
         var result = await _sut.DeletePatientAsync(1);
         //assert
         Assert.True(result);
-        _repository.Verify(r => r.DeleteAsync(1), Times.Once());
+        _patientRepository.Verify(r => r.DeleteAsync(1), Times.Once());
 
     }
 
@@ -153,6 +154,6 @@ public class PatientServiceTests
         var result = await _sut.CreatePatientAsync(patient);
 
         //assert
-        _repository.Verify(r => r.AddAsync(It.IsAny<Patient>()), Times.Once());
+        _patientRepository.Verify(r => r.AddAsync(It.IsAny<Patient>()), Times.Once());
     }
 }

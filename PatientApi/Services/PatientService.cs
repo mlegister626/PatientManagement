@@ -8,7 +8,6 @@ namespace PatientApi.Services
     {
         private readonly IPatientRepository _patientRepository;
         private readonly IFacilityRepository _facilityRepository;
-
         public PatientService(IPatientRepository patientRepository, IFacilityRepository facilityRepository)
         {
             _patientRepository = patientRepository;
@@ -29,10 +28,7 @@ namespace PatientApi.Services
 
         public async Task<PatientDto> CreatePatientAsync(CreatePatientDto dto)
         {
-            if (_facilityRepository.ExistsAsync(dto.FacilityId).Result == false)
-            {
-                throw new NotFoundException($"Facility with ID {dto.FacilityId} not found");
-            }
+            await checkFacilityExists(dto.FacilityId);
 
             var entity = new Patient
             {
@@ -55,10 +51,7 @@ namespace PatientApi.Services
                 throw new NotFoundException($"Patient with ID {patientId} not found.");
             }
 
-            if (_facilityRepository.ExistsAsync(dto.FacilityId).Result == false)
-            {
-                throw new NotFoundException($"Facility with ID {dto.FacilityId} not found");
-            }
+            await checkFacilityExists(dto.FacilityId);
 
             var entity = new Patient
             {
@@ -92,6 +85,15 @@ namespace PatientApi.Services
                 DOB = patient.DOB,
                 FacilityId = patient.FacilityId
             };
+        }
+
+        private async Task<bool> checkFacilityExists(int facilityId)
+        {
+            if (await _facilityRepository.ExistsAsync(facilityId) == false)
+            {
+                throw new NotFoundException($"Facility with ID {facilityId} not found");
+            }
+            return true;
         }
     }
 }
