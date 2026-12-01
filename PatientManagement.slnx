@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/tests/">
+    <Project Path="tests/PatientApi.Tests/PatientApi.Tests.csproj" />
+  </Folder>
+  <Project Path="PatientApi/PatientApi.csproj" />
+</Solution>
