@@ -282,5 +282,32 @@ public class PatientServiceTests
         Assert.True(result);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task UpdatePatientAsync_WhenValid_ReturnsRepositoryResult(bool repositoryResult)
+    {
+        var patient = new Patient
+        {
+            PatientId = 1,
+            FirstName = "Jane",
+            LastName = "Doe",
+            DOB = new DateTime(1950, 5, 14),
+            FacilityId = 3
+        };
+        var updatePatientDto = new UpdatePatientDto
+        {
+            FirstName = "John",
+            LastName = "Doe",
+            DOB = new DateTime(1950, 5, 14),
+            FacilityId = 3
+        };
+        _patientRepository.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(patient);
+        _facilityRepository.Setup(r => r.ExistsAsync(3)).ReturnsAsync(true);
+        _patientRepository.Setup(r => r.UpdateAsync(It.IsAny<Patient>())).ReturnsAsync(repositoryResult);
 
+        var result = await _sut.UpdatePatientAsync(1, updatePatientDto);
+
+        Assert.Equal(repositoryResult, result);
+    }
 }
