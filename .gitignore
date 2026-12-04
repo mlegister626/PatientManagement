@@ -1,4 +1,3 @@
-PatientApi/.gitignore
 # Environment variables (local secrets - never commit)
 .env
 
@@ -8,4 +7,6 @@ obj/
 
 # User-specific files
 *.user
+*.zip
+*.bak
 .vs/
