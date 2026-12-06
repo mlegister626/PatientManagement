@@ -22,14 +22,14 @@ Goal: someone who clones the repo sees a clean, professional history.
 Goal: `dotnet test` covers every business rule, and the known bugs are proven by failing tests before they're fixed.
 
 - [x] **PM-1xx · PatientService unit tests** (done; see the review notes)
-- [ ] **PM-210 · PatientService test cleanup from review** (S)
+- [x] **PM-210 · PatientService test cleanup from review** (S)
   - Make the facility test use a _different_ `FacilityId` in the DTO than on the existing patient, and verify `ExistsAsync` was called with the DTO's id.
   - Make the "passes DTO values" test change _every_ field, not just FirstName.
   - Replace reliance on Moq's default null with explicit setups (GetById-missing and Update-missing tests).
   - Remove the dead `AddAsync` setup in the invalid-facility Create test, and the unused `using`s.
   - Optional: a small test-data helper so `new Patient { ... }` isn't copy-pasted 6 times.
   - Done when: each test fails if you break exactly the thing it names (try it: mutate the service, watch it go red).
-- [ ] **PM-211 · Decide the test database strategy** (S, a decision rather than code)
+- [x] **PM-211 · Decide the test database strategy** (S, a decision rather than code)
       EF InMemory vs SQLite in-memory vs Testcontainers. Record the choice in the decision log.
   - Key fact: EF InMemory ignores unique indexes and foreign keys, so it can't reproduce PM-221.
 - [ ] **PM-212 · FacilityService unit tests** (M)
@@ -102,6 +102,27 @@ Goal: the repo explains itself.
 
 ## Decision log
 
-| Date | Ticket | Decision | Why | Alternatives |
-| ---- | ------ | -------- | --- | ------------ |
-|      |        |          |     |              |
+One entry per decision, newest at the bottom. Each one is a talking point for interviews (PM-252).
+
+### PM-211 · Test database: Testcontainers (MySQL)
+_2026-12-06_
+
+**Decision:** Integration tests run against a real MySQL database in a Testcontainers container.
+
+**Why:** It's the same SQL engine I use in production, so key rules (unique indexes, foreign keys) are enforced and I get real MySQL errors instead of EF errors.
+
+**Alternatives considered:**
+- **EF InMemory:** ignores constraints, so it can't reproduce PM-221.
+- **Other engines (SQLite, SQL Server):** wouldn't give me the exact errors my MySQL database does.
+
+<!-- Template for the next decision:
+### PM-XXX · Short title
+_YYYY-MM-DD_
+
+**Decision:**
+
+**Why:**
+
+**Alternatives considered:**
+-
+-->
