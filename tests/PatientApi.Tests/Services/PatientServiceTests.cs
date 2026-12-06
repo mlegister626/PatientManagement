@@ -158,9 +158,9 @@ public class PatientServiceTests
             FirstName = "Jane",
             LastName = "Doe",
             DOB = new DateTime(1950, 5, 14),
-            FacilityId = 3
+            FacilityId = 2
         };
-        _facilityRepository.Setup(r => r.ExistsAsync(3)).ReturnsAsync(true);
+        _facilityRepository.Setup(r => r.ExistsAsync(2)).ReturnsAsync(true);
         _patientRepository.Setup(r => r.AddAsync(It.IsAny<Patient>())).ReturnsAsync(patient);
 
         //act
@@ -237,7 +237,7 @@ public class PatientServiceTests
             FirstName = "Jane",
             LastName = "Doe",
             DOB = new DateTime(1950, 5, 14),
-            FacilityId = 3
+            FacilityId = 2
         };
         _patientRepository.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(patient);
         _facilityRepository.Setup(r => r.ExistsAsync(It.IsAny<int>())).ReturnsAsync(false);
@@ -262,8 +262,8 @@ public class PatientServiceTests
         var updatePatientDto = new UpdatePatientDto
         {
             FirstName = "John",
-            LastName = "Doe",
-            DOB = new DateTime(1950, 5, 14),
+            LastName = "Doeh",
+            DOB = new DateTime(1951, 5, 14),
             FacilityId = 3
         };
         _patientRepository.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(patient);
@@ -278,7 +278,7 @@ public class PatientServiceTests
                 p.FirstName == "John" &&
                 p.LastName == "Doe" &&
                 p.DOB == new DateTime(1950, 5, 14) &&
-                p.FacilityId == 3)),
+                p.FacilityId == 2)),
                 Times.Once);
         //assert
         Assert.True(result);
@@ -305,7 +305,7 @@ public class PatientServiceTests
             FacilityId = 3
         };
         _patientRepository.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(patient);
-        _facilityRepository.Setup(r => r.ExistsAsync(3)).ReturnsAsync(true);
+        _facilityRepository.Setup(r => r.ExistsAsync(2)).ReturnsAsync(true);
         _patientRepository.Setup(r => r.UpdateAsync(It.IsAny<Patient>())).ReturnsAsync(repositoryResult);
 
         var result = await _sut.UpdatePatientAsync(1, updatePatientDto);
