@@ -1,11 +1,9 @@
-﻿using Microsoft.AspNetCore.Razor.TagHelpers;
-using Moq;
+﻿using Moq;
 using PatientApi.Dtos;
 using PatientApi.Entities;
 using PatientApi.Exceptions;
 using PatientApi.Repositories;
 using PatientApi.Services;
-using Xunit.Sdk;
 
 namespace PatientApi.Tests.Services;
 
@@ -51,6 +49,7 @@ public class PatientServiceTests
     [Fact]
     public async Task GetPatientByIdAsync_WhenPatientMissing_ThrowsNotFoundException()
     {
+        _patientRepository.Setup(r => r.GetByIdAsync(99)).ReturnsAsync((Patient?)null);
         // Act + Assert
         await Assert.ThrowsAsync<NotFoundException>(() => _sut.GetPatientByIdAsync(99));
     }
@@ -146,16 +145,16 @@ public class PatientServiceTests
         //arrange
         var patientDto = new CreatePatientDto
         {
-            FirstName = "Jane",
+            FirstName = "John",
             LastName = "Doe",
             DOB = new DateTime(1950, 5, 14),
-            FacilityId = 3
+            FacilityId = 2
         };
 
         var patient = new Patient
         {
             PatientId = 1,
-            FirstName = "Jane",
+            FirstName = "John",
             LastName = "Doe",
             DOB = new DateTime(1950, 5, 14),
             FacilityId = 2
@@ -169,19 +168,19 @@ public class PatientServiceTests
         _patientRepository.Verify(
         r => r.AddAsync(It.Is<Patient>(p =>
         p.PatientId == 0 &&
-        p.FirstName == "Jane" &&
+        p.FirstName == "John" &&
         p.LastName == "Doe" &&
         p.DOB == new DateTime(1950, 5, 14) &&
-        p.FacilityId == 3)),
+        p.FacilityId == 2)),
         Times.Once);
 
         //assert
         Assert.NotNull(result);
         Assert.Equal(1, result!.PatientId);
-        Assert.Equal("Jane", result.FirstName);
+        Assert.Equal("John", result.FirstName);
         Assert.Equal("Doe", result.LastName);
         Assert.Equal(new DateTime(1950, 5, 14), result.DOB);
-        Assert.Equal(3, result.FacilityId);
+        Assert.Equal(2, result.FacilityId);
     }
 
     [Fact]
@@ -196,8 +195,7 @@ public class PatientServiceTests
             FacilityId = 3
         };
 
-        _patientRepository.Setup(pr => pr.AddAsync(It.IsAny<Patient>()));
-        _facilityRepository.Setup(fr => fr.ExistsAsync(It.IsAny<int>())).ReturnsAsync(false);
+        _facilityRepository.Setup(fr => fr.ExistsAsync(3)).ReturnsAsync(false);
         //act + assert
         await Assert.ThrowsAsync<NotFoundException>(() => _sut.CreatePatientAsync(patientDto));
 
@@ -211,7 +209,11 @@ public class PatientServiceTests
         var patient = new UpdatePatientDto
         {
             FirstName = "firstname",
+            LastName = "Lastname",
+            DOB = new DateTime(1941, 10, 5),
+            FacilityId = 3
         };
+        _patientRepository.Setup(r => r.GetByIdAsync(99)).ReturnsAsync((Patient?)null);
         //act+assert
         await Assert.ThrowsAsync<NotFoundException>(() => _sut.UpdatePatientAsync(99, patient));
 
@@ -240,10 +242,11 @@ public class PatientServiceTests
             FacilityId = 2
         };
         _patientRepository.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(patient);
-        _facilityRepository.Setup(r => r.ExistsAsync(It.IsAny<int>())).ReturnsAsync(false);
+        _facilityRepository.Setup(r => r.ExistsAsync(2)).ReturnsAsync(false);
         await Assert.ThrowsAsync<NotFoundException>(() => _sut.UpdatePatientAsync(1, updatePatientDto));
 
-        _facilityRepository.Verify(r => r.ExistsAsync(It.IsAny<int>()), Times.Once());
+        _facilityRepository.Verify(r => r.ExistsAsync(2), Times.Once());
+        _facilityRepository.Verify(r => r.ExistsAsync(3), Times.Never());
         _patientRepository.Verify(r => r.UpdateAsync(It.IsAny<Patient>()), Times.Never());
 
     }
@@ -264,10 +267,10 @@ public class PatientServiceTests
             FirstName = "John",
             LastName = "Doeh",
             DOB = new DateTime(1951, 5, 14),
-            FacilityId = 3
+            FacilityId = 4
         };
         _patientRepository.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(patient);
-        _facilityRepository.Setup(r => r.ExistsAsync(3)).ReturnsAsync(true);
+        _facilityRepository.Setup(r => r.ExistsAsync(4)).ReturnsAsync(true);
         _patientRepository.Setup(r => r.UpdateAsync(It.IsAny<Patient>())).ReturnsAsync(true);
 
         var result = await _sut.UpdatePatientAsync(1, updatePatientDto);
@@ -276,9 +279,9 @@ public class PatientServiceTests
                 r => r.UpdateAsync(It.Is<Patient>(p =>
                 p.PatientId == 1 &&
                 p.FirstName == "John" &&
-                p.LastName == "Doe" &&
-                p.DOB == new DateTime(1950, 5, 14) &&
-                p.FacilityId == 2)),
+                p.LastName == "Doeh" &&
+                p.DOB == new DateTime(1951, 5, 14) &&
+                p.FacilityId == 4)),
                 Times.Once);
         //assert
         Assert.True(result);
@@ -305,7 +308,7 @@ public class PatientServiceTests
             FacilityId = 3
         };
         _patientRepository.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(patient);
-        _facilityRepository.Setup(r => r.ExistsAsync(2)).ReturnsAsync(true);
+        _facilityRepository.Setup(r => r.ExistsAsync(3)).ReturnsAsync(true);
         _patientRepository.Setup(r => r.UpdateAsync(It.IsAny<Patient>())).ReturnsAsync(repositoryResult);
 
         var result = await _sut.UpdatePatientAsync(1, updatePatientDto);
