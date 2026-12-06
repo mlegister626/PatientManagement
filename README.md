@@ -14,7 +14,7 @@ An ASP.NET Core Web API for managing patients at care facilities and tracking th
 
 | Area | Technology |
 |---|---|
-| API | ASP.NET Core Web API (.NET 8) |
+| API | ASP.NET Core Web API (.NET 10) |
 | Data | Entity Framework Core 8 with the Pomelo MySQL provider |
 | Database | MySQL |
 | Configuration | `.env` file loaded with DotNetEnv |
@@ -56,8 +56,7 @@ HTTP request → Controller → Service → Repository → EF Core → MySQL
 
 ### Prerequisites
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download): the test project targets .NET 10, and the `.slnx` solution format needs a recent SDK
-- .NET 8 runtime, to run the API (it targets `net8.0`)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download), 10.0.100 or later (see `global.json`)
 - A running MySQL server
 - The EF Core CLI: `dotnet tool install --global dotnet-ef`
 

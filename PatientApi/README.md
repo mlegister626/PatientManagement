@@ -1,6 +1,6 @@
 # PatientApi
 
-A .NET 8 Web API demonstrating a clean **Entity → DTO → Repository → Service → Controller**
+A .NET 10 Web API demonstrating a clean **Entity → DTO → Repository → Service → Controller**
 layered architecture, backed by MySQL via EF Core (Pomelo provider). First resource: **Patient**.
 
 ## Project layout
@@ -33,7 +33,7 @@ Repository (data access) → DbContext/EF Core → MySQL.
 
 ## Prerequisites
 
-- [.NET 8 SDK](https://dotnet.microsoft.com/download)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download)
 - A running MySQL server (local install, Docker, etc.)
 
 ## 1. Restore packages
