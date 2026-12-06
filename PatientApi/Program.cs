@@ -52,7 +52,9 @@ var app = builder.Build();
 
 // ---- Middleware pipeline ----
 
-if (app.Environment.IsDevelopment())
+// Swagger is always on in Development; elsewhere set Swagger:Enabled=true
+// (appsettings.json, or Swagger__Enabled=true in .env).
+if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Swagger:Enabled"))
 {
     app.UseSwagger();
     app.UseSwaggerUI();

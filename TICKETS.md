@@ -14,7 +14,7 @@ Goal: someone who clones the repo sees a clean, professional history.
 - [x] **PM-201 · Clean up `.gitignore`** (S)
       The first line of the root `.gitignore` is the literal text `PatientApi/.gitignore`, so git ignores a file that doesn't exist. Remove it, and add backup/archive patterns (`*.zip`, `*.bak`).
   - Done when: `git status` is clean, and `git ls-files` shows no archives, no `.env`, and no bin/obj.
-- [ ] **PM-202 · Finish and merge the `docs/readme` branch** (S)
+- [x] **PM-202 · Finish and merge the `docs/readme` branch** (S)
       You have an uncommitted README change on `docs/readme`. Finish it or park it before you start new work. (The full README rewrite is PM-251.)
 
 ## EPIC PM-E1 — Test suite (the biggest portfolio gap)
