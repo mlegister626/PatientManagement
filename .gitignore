@@ -10,3 +10,6 @@ obj/
 *.zip
 *.bak
 .vs/
+.dontet/
+# Local .NET SDK installs (machine tooling, not source)
+.dotnet/
