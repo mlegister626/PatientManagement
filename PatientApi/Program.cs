@@ -8,8 +8,7 @@ using PatientApi.ErrorHandling;
 var builder = WebApplication.CreateBuilder(args);
 
 // top of Program.cs
-DotNetEnv.Env.Load();
-
+DotNetEnv.Env.NoClobber().Load();
 
 // ---- Services ----
 
@@ -66,3 +65,5 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+public partial class Program { }
