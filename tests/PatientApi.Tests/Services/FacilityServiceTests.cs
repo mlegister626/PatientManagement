@@ -1,4 +1,5 @@
 using Moq;
+using Org.BouncyCastle.Tls;
 using PatientApi.Dtos;
 using PatientApi.Entities;
 using PatientApi.Exceptions;
@@ -52,5 +53,26 @@ public class FacilityServiceTests
         Assert.NotNull(result);
         Assert.Equal(result.FacilityId, facility.FacilityId);
         Assert.Equal(result.Name, facility.Name);
+    }
+    [Fact]
+    public async Task GetFacilityById_WhenInvalid_ThrowsFacilityNotFoundError()
+    {
+        _facilityRepository.Setup(r => r.GetByIdAsync(99)).ReturnsAsync((Facility?)null);
+
+        await Assert.ThrowsAsync<NotFoundException>(() => _sut.GetByIdAsync(99));
+    }
+    [Fact]
+    public async Task GetAllFacilities_WhenExists_ReturnsAListOfFacilities()
+    {
+        var fac1 = createFacility(1, "Test1");
+        var fac2 = createFacility(2, "Test2");
+
+        var facList = new List<Facility>() { fac1, fac2 };
+        _facilityRepository.Setup(r => r.GetAllAsync()).ReturnsAsync(facList);
+
+        var result = await _sut.ListFacilitiesAsync();
+
+        Assert.Equal(new[] { 1, 2 }, result.Select(f => f.FacilityId));
+
     }
 }
