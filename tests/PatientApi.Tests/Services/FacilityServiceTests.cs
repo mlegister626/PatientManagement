@@ -1,3 +1,4 @@
+using Docker.DotNet.Models;
 using Moq;
 using Org.BouncyCastle.Tls;
 using PatientApi.Dtos;
@@ -19,11 +20,10 @@ public class FacilityServiceTests
         _sut = new FacilityService(_facilityRepository.Object);
     }
     //helper method
-    private FacilityDto createFacilityDto(int id, String name)
+    private CreateFacilityDto createCreateFacilityDto(String name)
     {
-        var facilityDto = new FacilityDto
+        var facilityDto = new CreateFacilityDto
         {
-            FacilityId = id,
             Name = name
         };
 
@@ -31,6 +31,17 @@ public class FacilityServiceTests
     }
     //helper method
     private Facility createFacility(int id, String name)
+    {
+        var facility = new Facility
+        {
+            FacilityId = id,
+            Name = name
+        };
+
+        return facility;
+    }
+
+    private Facility createFacilityDto(int id, String name)
     {
         var facility = new Facility
         {
@@ -73,6 +84,25 @@ public class FacilityServiceTests
         var result = await _sut.ListFacilitiesAsync();
 
         Assert.Equal(new[] { 1, 2 }, result.Select(f => f.FacilityId));
+    }
+    [Fact]
+    public async Task CreateFacility_WhenSuccessful_ReturnsFacilityDto()
+    {
+        var fac = createFacility(0, "test");
+        var createCreateFacDto = createCreateFacilityDto("test");
+        var facDto = createFacilityDto(0, "test");
+        _facilityRepository.Setup(r => r.AddAsync(It.IsAny<Facility>())).ReturnsAsync(facDto);
+
+        var result = await _sut.CreateFacilityAsync(createCreateFacDto);
+
+        Assert.NotNull(result);
+        Assert.Equal(fac.Name, result.Name);
+        Assert.Equal(fac.FacilityId, result.FacilityId);
+    }
+
+    [Fact]
+    public async Task UpdateFacility_WhenFacilityIdInvalid_ThrowNotFoundException()
+    {
 
     }
 }

@@ -30,7 +30,6 @@ public class FacilityService : IFacilityService
     {
         var newFacility = MapFromDto(facility);
         var created = await _facilityRepository.AddAsync(newFacility);
-
         return MapToDto(created);
     }
 
