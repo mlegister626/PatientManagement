@@ -51,6 +51,15 @@ public class FacilityServiceTests
 
         return facility;
     }
+    private UpdateFacilityDto createUpdateFacilityDto(String name)
+    {
+        var facilityDto = new UpdateFacilityDto
+        {
+            Name = name
+        };
+
+        return facilityDto;
+    }
     [Fact]
 
     public async Task GetFaciltyById_WhenExists_ReturnsAFacilityDto()
@@ -102,6 +111,15 @@ public class FacilityServiceTests
 
     [Fact]
     public async Task UpdateFacility_WhenFacilityIdInvalid_ThrowNotFoundException()
+    {
+
+        _facilityRepository.Setup(r => r.GetByIdAsync(99)).ReturnsAsync((Facility?)null);
+
+        await Assert.ThrowsAsync<NotFoundException>(() => _sut.GetByIdAsync(99));
+    }
+
+    [Fact]
+    public async Task UpdateFacility_WhenSuccessful_ReturnsFaciliityDto()
     {
 
     }
