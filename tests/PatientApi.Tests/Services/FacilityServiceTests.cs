@@ -1,5 +1,6 @@
 using Docker.DotNet.Models;
 using Moq;
+using Org.BouncyCastle.Crypto.Engines;
 using Org.BouncyCastle.Tls;
 using PatientApi.Dtos;
 using PatientApi.Entities;
@@ -97,9 +98,9 @@ public class FacilityServiceTests
     [Fact]
     public async Task CreateFacility_WhenSuccessful_ReturnsFacilityDto()
     {
-        var fac = createFacility(0, "test");
+        var fac = createFacility(1, "test");
         var createCreateFacDto = createCreateFacilityDto("test");
-        var facDto = createFacilityDto(0, "test");
+        var facDto = createFacilityDto(1, "test");
         _facilityRepository.Setup(r => r.AddAsync(It.IsAny<Facility>())).ReturnsAsync(facDto);
 
         var result = await _sut.CreateFacilityAsync(createCreateFacDto);
@@ -121,6 +122,71 @@ public class FacilityServiceTests
     [Fact]
     public async Task UpdateFacility_WhenSuccessful_ReturnsFaciliityDto()
     {
+        //get valid facility
+        var updateFacDto = createUpdateFacilityDto("Test1");
+        var facility = createFacility(1, "Test1");
+        var facDto = createFacilityDto(1, "Test1");
+        //create facility
+        _facilityRepository.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(facility);
+        //updateRepository
+        _facilityRepository.Setup(r => r.UpdateAsync(facility)).ReturnsAsync(true);
+        //await
+        var result = await _sut.UpdateFacilityAsync(1, updateFacDto);
+        //verify
+        _facilityRepository.Verify(
+            r => r.UpdateAsync(It.Is<Facility>(f =>
+             f.FacilityId == 1 && f.Name == "Test1")), Times.Once);
+        //assert
 
+        Assert.NotNull(result);
+        Assert.Equal(facility.Name, result.Name);
+        Assert.Equal("Test1", result.Name);
+        Assert.Equal(1, result.FacilityId);
+    }
+
+    [Fact]
+    public async Task DeleteFacility_WhenFacilityIdInvalid_ThrowNotFoundException()
+    {
+        _facilityRepository.Setup(r => r.GetByIdAsync(99)).ReturnsAsync((Facility?)null);
+
+        await Assert.ThrowsAsync<NotFoundException>(() => _sut.DeleteFacilityAsync(99));
+    }
+    [Fact]
+    public async Task DeleteFacility_WhenSuccessful_ReturnsTrue()
+    {
+        var facility = createFacility(1, "Test1");
+        _facilityRepository.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(facility);
+        _facilityRepository.Setup(r => r.DeleteAsync(1)).ReturnsAsync(true);
+
+        var result = await _sut.DeleteFacilityAsync(1);
+
+        Assert.True(result);
+    }
+
+    [Fact]
+    public async Task GetPatientsByFacilityId_WhenFacilityIdInvalid_ThrowNotFoundException()
+    {
+        _facilityRepository.Setup(r => r.GetPatientsByFacilityIdAsync(99)).ReturnsAsync((ICollection<Patient>?)null);
+
+        await Assert.ThrowsAsync<NotFoundException>(() => _sut.GetPatientsByFacilityIdAsync(99));
+    }
+
+    [Fact]
+    public async Task GetPatientsByFacilityId_WhenSuccessful_ReturnsListOfPatientDtos()
+    {
+        var patients = new List<Patient>
+        {
+            new Patient { PatientId = 1, FirstName = "John", LastName = "Doe", DOB = new DateTime(1990, 1, 1), FacilityId = 1 },
+            new Patient { PatientId = 2, FirstName = "Jane", LastName = "Smith", DOB = new DateTime(1995, 5, 5), FacilityId = 1 }
+        };
+
+        _facilityRepository.Setup(r => r.GetPatientsByFacilityIdAsync(1)).ReturnsAsync(patients);
+
+        var result = await _sut.GetPatientsByFacilityIdAsync(1);
+
+        Assert.NotNull(result);
+        Assert.Equal(2, result.Count);
+        Assert.Contains(result, p => p.PatientId == 1 && p.FirstName == "John" && p.LastName == "Doe");
+        Assert.Contains(result, p => p.PatientId == 2 && p.FirstName == "Jane" && p.LastName == "Smith");
     }
 }

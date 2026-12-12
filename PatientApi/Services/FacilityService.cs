@@ -35,7 +35,6 @@ public class FacilityService : IFacilityService
 
     public async Task<FacilityDto> UpdateFacilityAsync(int id, UpdateFacilityDto facility)
     {
-
         var existingFacility = await _facilityRepository.GetByIdAsync(id);
         if (existingFacility is null)
         {
