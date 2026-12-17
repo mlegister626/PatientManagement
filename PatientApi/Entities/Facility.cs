@@ -12,7 +12,7 @@ public class Facility
     public int FacilityId { get; set; }
 
     [Required]
-    [MaxLength(150)]
+    [MaxLength(50)]
     [Column("Name")]
     public string Name { get; set; } = string.Empty;
 

@@ -9,7 +9,7 @@ namespace PatientApi.Dtos
     public class CreateFacilityDto
     {
         [Required]
-        [MaxLength(150)]
+        [MaxLength(50)]
 
         public string Name { get; set; } = string.Empty;
     }
