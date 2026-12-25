@@ -30,13 +30,11 @@ public class FacilityService : IFacilityService
     {
         var newFacility = MapFromDto(facility);
         var created = await _facilityRepository.AddAsync(newFacility);
-
         return MapToDto(created);
     }
 
     public async Task<FacilityDto> UpdateFacilityAsync(int id, UpdateFacilityDto facility)
     {
-
         var existingFacility = await _facilityRepository.GetByIdAsync(id);
         if (existingFacility is null)
         {
@@ -65,8 +63,13 @@ public class FacilityService : IFacilityService
 
     public async Task<ICollection<PatientDto>> GetPatientsByFacilityIdAsync(int facilityId)
     {
+        if (!await _facilityRepository.ExistsAsync(facilityId))
+        {
+            throw new NotFoundException($"Facility with ID {facilityId} not found.");
+        }
+
         var patients = await _facilityRepository.GetPatientsByFacilityIdAsync(facilityId);
-        return patients is null ? throw new NotFoundException($"No patients found for Facility ID {facilityId}.") : patients.Select(p => new PatientDto
+        return patients.Select(p => new PatientDto
         {
             PatientId = p.PatientId,
             FirstName = p.FirstName,

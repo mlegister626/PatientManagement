@@ -14,7 +14,7 @@ public class FoodService : IFoodService
     public async Task<IEnumerable<FoodDto>> ListFoodsAsync()
     {
         var foods = await _foodRepository.ListFoodsAsync();
-        return foods is null ? throw new NotFoundException("No foods found.") : foods.Select(f => new FoodDto
+        return foods.Select(f => new FoodDto
         {
             Id = f.FoodId,
             Name = f.Name,

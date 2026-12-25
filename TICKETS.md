@@ -32,7 +32,7 @@ Goal: `dotnet test` covers every business rule, and the known bugs are proven by
 - [x] **PM-211 · Decide the test database strategy** (S, a decision rather than code)
       EF InMemory vs SQLite in-memory vs Testcontainers. Record the choice in the decision log.
   - Key fact: EF InMemory ignores unique indexes and foreign keys, so it can't reproduce PM-221.
-- [ ] **PM-212 · FacilityService unit tests** (M)
+- [x] **PM-212 · FacilityService unit tests** (M)
 - [ ] **PM-213 · FoodService unit tests**: include calorie boundary cases (0, negative, max, max+1) (M)
 - [ ] **PM-214 · MealDeliveryService unit tests**: date rules, including the evening/UTC edge case (expect red until PM-224) (M)
 - [ ] **PM-215 · MealConsumptionService unit tests**: MarkEaten happy path, already eaten, delivery not found, correction flow (M)
@@ -105,6 +105,7 @@ Goal: the repo explains itself.
 One entry per decision, newest at the bottom. Each one is a talking point for interviews (PM-252).
 
 ### PM-211 · Test database: Testcontainers (MySQL)
+
 _2026-12-06_
 
 **Decision:** Integration tests run against a real MySQL database in a Testcontainers container.
@@ -112,6 +113,7 @@ _2026-12-06_
 **Why:** It's the same SQL engine I use in production, so key rules (unique indexes, foreign keys) are enforced and I get real MySQL errors instead of EF errors.
 
 **Alternatives considered:**
+
 - **EF InMemory:** ignores constraints, so it can't reproduce PM-221.
 - **Other engines (SQLite, SQL Server):** wouldn't give me the exact errors my MySQL database does.
 
